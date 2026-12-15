@@ -64,7 +64,15 @@ const isLocalOllama =
 
 const voicePort = readPort(process.env.COSIC_VOICE_BASE_URL || 'http://127.0.0.1:50000', 50000);
 const rendererPort = rendererUrl.port || '5173';
-const resources = [`tcp:${rendererPort}`, `tcp:${voicePort}`, 'file:dist-electron/electron/main.js'];
+const resources = [`tcp:${rendererPort}`, 'file:dist-electron/electron/main.js'];
+const voiceEnabled = (process.env.COSIC_VOICE_ENABLED ?? 'true').trim().toLowerCase() !== 'false';
+const voiceProvider = (process.env.COSIC_VOICE_PROVIDER || 'cosyvoice').trim().toLowerCase();
+
+if (voiceEnabled && !['none', 'disabled'].includes(voiceProvider)) {
+  resources.push(`tcp:${voicePort}`);
+} else {
+  console.log('[dev:app] Optional voice service is disabled; skipping its startup wait.');
+}
 
 if (isLocalOllama) {
   resources.unshift('tcp:11434');

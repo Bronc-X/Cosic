@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const adapterSource = fs.readFileSync('src/main/bridge/adapters/local-music-bridge.ts', 'utf8');
 const electronAppLauncherSource = fs.readFileSync('scripts/start-electron-app.mjs', 'utf8');
+const cosyVoiceLauncherSource = fs.readFileSync('scripts/start-cosyvoice.mjs', 'utf8');
 const readmeSource = fs.readFileSync('README.md', 'utf8');
 const startupManualSource = fs.readFileSync('docs/startup-manual.md', 'utf8');
 const githubSecretsSource = fs.readFileSync('docs/github-secrets-and-certificates.md', 'utf8');
@@ -46,6 +47,16 @@ assert.match(
   electronAppLauncherSource,
   /resources\.unshift\('tcp:11434'\)/,
   'Electron app startup must still wait for local Ollama when configured'
+);
+assert.match(
+  cosyVoiceLauncherSource,
+  /COSIC_VOICE_ENABLED[\s\S]*skipping local server startup/,
+  'optional CosyVoice startup must support an explicit disabled mode'
+);
+assert.match(
+  electronAppLauncherSource,
+  /COSIC_VOICE_ENABLED[\s\S]*resources\.push\(`tcp:\$\{voicePort\}`\)/,
+  'Electron app startup must only wait for CosyVoice when voice is enabled'
 );
 assert.ok(fs.existsSync('scripts/start-ollama.mjs'), 'Ollama launcher must exist for one-command dev startup');
 assert.ok(fs.existsSync('scripts/start-cosyvoice.mjs'), 'CosyVoice launcher must exist for one-command dev startup');

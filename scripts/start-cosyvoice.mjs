@@ -49,6 +49,10 @@ const firstExisting = (label, candidates) => {
 
 readEnv();
 
+const voiceEnabled = (process.env.COSIC_VOICE_ENABLED ?? 'true').trim().toLowerCase() !== 'false';
+const voiceProvider = (process.env.COSIC_VOICE_PROVIDER || 'cosyvoice').trim().toLowerCase();
+const voiceDisabled = !voiceEnabled || ['none', 'disabled'].includes(voiceProvider);
+
 const port = (() => {
   try {
     return Number(new URL(process.env.COSIC_VOICE_BASE_URL || 'http://127.0.0.1:50000').port || 50000);
@@ -57,7 +61,10 @@ const port = (() => {
   }
 })();
 
-if (await hasPort(port)) {
+if (voiceDisabled) {
+  console.log('[voice:cosy] COSIC_VOICE_ENABLED is false; skipping local server startup.');
+  setInterval(() => {}, 60_000);
+} else if (await hasPort(port)) {
   console.log(`[voice:cosy] CosyVoice already listening on ${port}.`);
   setInterval(() => {}, 60_000);
 } else {
